@@ -1,0 +1,11 @@
+node_modules
+backend/node_modules
+backend/.npm-cache
+dist
+coverage
+test-results
+playwright-report
+backend/data
+.git
+.env
+backend/.env

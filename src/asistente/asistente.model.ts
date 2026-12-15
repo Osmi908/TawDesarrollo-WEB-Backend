@@ -1,0 +1,1 @@
+export interface MensajeIA { id: string; conversacion_id: string; actor: 'cliente' | 'asistente' | 'administrador'; texto: string; tipo: 'consulta' | 'sugerencia' | 'accion_sistema' | 'derivacion'; fecha: string }

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env.local
+*.tsbuildinfo
+backend/node_modules/
+backend/.npm-cache/
+backend/data/
+backend/.env
+.env

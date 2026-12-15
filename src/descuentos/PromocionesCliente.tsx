@@ -1,0 +1,9 @@
+import { useDatos } from '@/utils/ProveedorDatos'
+import { Estado, Titulo, Vacio } from '@/utils/Componentes'
+
+export function PromocionesCliente() {
+  const { datos, usuario } = useDatos()
+  const sorteos = datos.sorteos.filter((s) => new Date(s.fin) >= new Date())
+  const descuentos = datos.descuentos.filter((d) => d.cliente_ids.includes(usuario!.id))
+  return <><Titulo etiqueta="BENEFICIOS" titulo="Sorteos y descuentos" descripcion="Consulta tu participación, los resultados publicados y los beneficios asignados." /><div className="row row-cols-1 row-cols-lg-2 g-3"><div className="card shadow-sm p-3 mb-3"><h2>Sorteos</h2>{sorteos.length ? sorteos.map((s) => <div className="card p-3" key={s.id}><strong>{s.nombre}</strong><p>{s.condiciones}</p><small>Participación: {new Date(s.inicio).toLocaleDateString('es-BO')} — {new Date(s.fin).toLocaleDateString('es-BO')}</small><p>{s.participantes.includes(usuario!.id) ? 'Tu cuenta figura como participante.' : 'La elegibilidad depende de las compras confirmadas dentro del periodo.'}</p>{s.ejecutado && <Estado>Resultado publicado</Estado>}{s.ejecutado && <p>Ganadores: {s.ganadores.map((id) => datos.usuarios.find((u) => u.id === id)?.nombre).join(', ')}</p>}</div>) : <Vacio titulo="No hay sorteos activos" detalle="Cuando haya sorteos publicados, podrás consultar aquí las condiciones y resultados." />}</div><div className="card shadow-sm p-3 mb-3"><h2>Descuentos asignados</h2>{descuentos.length ? descuentos.map((d) => <div className="card p-3" key={d.id}><strong>{d.nombre}</strong><p>{d.condiciones}</p><small>Vigencia: {d.vigencia_inicio} — {d.vigencia_fin}</small><Estado>{d.usos.some((uso) => uso.startsWith(`${usuario!.id}:`)) ? 'Utilizado' : new Date(d.vigencia_fin) < new Date() ? 'Vencido' : 'Disponible'}</Estado></div>) : <Vacio titulo="No hay descuentos asignados" detalle="Los descuentos aparecerán cuando cumplas condiciones de compra configuradas." />}</div></div></>
+}

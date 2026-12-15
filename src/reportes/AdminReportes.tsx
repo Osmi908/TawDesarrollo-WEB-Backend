@@ -1,0 +1,33 @@
+import { useEffect,useState } from 'react'
+import { api } from '@/api/api'
+import { endpoints } from '@/api/endpoints'
+import { useDatos } from '@/utils/ProveedorDatos'
+import { Boton,Mensaje,Titulo,Vacio } from '@/utils/Componentes'
+import { Stat } from '@/utils/compartidos'
+
+type AccesoApi={id:number;usuario_id:string;nombre?:string;correo:string;ip:string;browser:string;evento:string;fecha:string}
+export function AdminReportes() {
+  const { datos } = useDatos()
+  const [accesos,setAccesos]=useState<AccesoApi[]>([])
+  const [error,setError]=useState('')
+  const hoy=new Date().toLocaleDateString('en-CA')
+  const inicioMes=`${hoy.slice(0,7)}-01`
+  const [desde,setDesde]=useState(inicioMes)
+  const [hasta,setHasta]=useState(hoy)
+  const [pdfUrl,setPdfUrl]=useState('')
+  const [generando,setGenerando]=useState(false)
+  const filas = [
+    ['Ventas confirmadas', datos.compras.filter((c) => c.confirmada).length],
+    ['Reservas activas', datos.reservas.filter((r) => ['solicitada', 'aceptada'].includes(r.estado)).length],
+    ['Unidades físicas', datos.productos.reduce((n, p) => n + p.variantes.reduce((m, v) => m + v.existencia_fisica, 0), 0)],
+    ['Pagos por revisar', datos.comprobantes.filter((p) => p.estado === 'pendiente_revision').length],
+    ['Entregas confirmadas', datos.entregas.filter((e) => e.estado === 'confirmada' || e.estado === 'recibida').length],
+    ['Clientes', datos.usuarios.filter((u) => u.rol === 'cliente').length],
+  ]
+  useEffect(()=>{if(!import.meta.env.VITE_API_URL)return;void api.get<AccesoApi[]>(endpoints.reporteAccesos).then(r=>setAccesos(r.data)).catch(()=>setError('No se pudieron cargar los accesos del backend.'))},[])
+  useEffect(()=>()=>{if(pdfUrl)URL.revokeObjectURL(pdfUrl)},[pdfUrl])
+  const generarPDF=async()=>{setError('');setGenerando(true);try{const respuesta=await api.get(endpoints.reportePdf,{params:{desde,hasta},responseType:'blob'});const url=URL.createObjectURL(respuesta.data);setPdfUrl((anterior)=>{if(anterior)URL.revokeObjectURL(anterior);return url})}catch{setError('No se pudo generar el reporte. Verifica el rango, la sesión de administrador y que la API esté disponible.')}finally{setGenerando(false)}}
+  const descargarPDF=()=>{if(!pdfUrl)return;const enlace=document.createElement('a');enlace.href=pdfUrl;enlace.download=`reporte-moda-caprichos-${desde}-${hasta}.pdf`;enlace.click()}
+  const valores=filas.map(([,valor])=>Number(valor)),maximo=Math.max(...valores,1)
+  return <><Titulo etiqueta="TRANSPARENCIA" titulo="Reportes y auditoría" descripcion="Resumen estadístico, reportes por periodo y registro de operaciones." />{error&&<Mensaje tipo="error">{error}</Mensaje>}<div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">{filas.map(([nombre, valor], i) => <Stat key={String(nombre)} titulo={String(nombre)} valor={valor} icono={['▤', '◷', '▦', '♡', '⌖', '◉'][i]} />)}</div><section className="card shadow-sm p-3 mb-3"><h2 className="h4">Generar reporte PDF</h2><p className="text-secondary">Selecciona el periodo, genera el reporte y revisa su contenido antes de descargarlo.</p><form className="row g-3 align-items-end" onSubmit={e=>{e.preventDefault();void generarPDF()}}><div className="col-sm-5 col-lg-4"><label className="form-label w-100">Desde<input className="form-control" type="date" value={desde} max={hasta} onChange={e=>setDesde(e.target.value)} required /></label></div><div className="col-sm-5 col-lg-4"><label className="form-label w-100">Hasta<input className="form-control" type="date" value={hasta} min={desde} max={hoy} onChange={e=>setHasta(e.target.value)} required /></label></div><div className="col-sm-2"><Boton type="submit" disabled={generando}>{generando?'Generando…':'Generar reporte'}</Boton></div></form>{pdfUrl&&<div className="mt-4"><div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h3 className="h5 mb-0">Previsualización · {desde} al {hasta}</h3><Boton onClick={descargarPDF}>Descargar PDF</Boton></div><iframe title="Previsualización del reporte PDF" src={pdfUrl} className="w-100 border rounded" style={{height:'min(75vh, 760px)'}} /></div>}</section><section className="card shadow-sm p-3 mb-3"><h2 className="h4">Gráfico estadístico</h2><p className="text-secondary">Indicadores comerciales actuales guardados en este dispositivo.</p><div className="overflow-auto"><svg role="img" aria-label="Gráfico de indicadores de Moda y Caprichos" viewBox="0 0 700 240" style={{width:'100%',minWidth:520,height:240}}><line x1="35" y1="190" x2="680" y2="190" stroke="#adb5bd"/>{filas.map(([nombre],i)=>{const altura=valores[i]/maximo*145,x=55+i*102;return <g key={String(nombre)}><rect x={x} y={190-altura} width="52" height={altura} rx="6" fill="#d63384"/><text x={x+26} y={180-altura} textAnchor="middle" fontSize="12" fill="#343a40">{valores[i]}</text><text x={x+26} y="212" textAnchor="middle" fontSize="9" fill="#495057">{String(nombre).split(' ').slice(0,2).join(' ')}</text></g>})}</svg></div></section>{import.meta.env.VITE_API_URL&&<section className="card shadow-sm p-3 mb-3"><h2 className="h4">Registro de acceso del backend</h2><p className="text-secondary">Usuario, IP, navegador, evento y fecha/hora de ingreso o salida.</p>{accesos.length?<div className="table-responsive"><table className="table table-striped align-middle"><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Correo</th><th>IP</th><th>Evento</th><th>Navegador</th></tr></thead><tbody>{accesos.map(a=><tr key={a.id}><td>{new Date(a.fecha).toLocaleString('es-BO')}</td><td>{a.nombre??a.usuario_id}</td><td>{a.correo}</td><td>{a.ip}</td><td>{a.evento}</td><td className="text-break">{a.browser}</td></tr>)}</tbody></table></div>:<Vacio titulo="Sin accesos registrados" detalle="Inicia sesión y vuelve aquí para ver los eventos."/>}</section>}<div className="card shadow-sm p-3 mb-3"><h2>Historial local de operaciones</h2>{datos.auditoria.length ? <div className="table-responsive"><table className="table table-striped table-hover align-middle"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Recurso</th><th>Detalle</th></tr></thead><tbody>{datos.auditoria.slice().reverse().map((e) => <tr key={e.id}><td>{new Date(e.fecha).toLocaleString('es-BO')}</td><td>{datos.usuarios.find((u) => u.id === e.actor_id)?.nombre ?? e.actor_id}</td><td>{e.accion}</td><td>{e.recurso}</td><td>{e.detalle}</td></tr>)}</tbody></table></div> : <Vacio titulo="Sin eventos auditados" detalle="Los cambios y decisiones se registrarán aquí." />}</div><Mensaje>El PDF del periodo resume registros e ingresos guardados en la base de datos NestJS. Las métricas comerciales y el gráfico resumen datos locales de esta instalación.</Mensaje></>
+}

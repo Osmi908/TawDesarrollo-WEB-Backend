@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deploy-123456}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin2026!}
+      DB_FILE: /app/data/moda.db
+      FRONTEND_ORIGIN: http://localhost:8080,http://localhost:5173
+      PUBLIC_APP_URL: http://localhost:8080
+    volumes:
+      - backend-data:/app/data
+    expose:
+      - "3001"
+    restart: unless-stopped
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: /api
+    depends_on:
+      - backend
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+volumes:
+  backend-data:

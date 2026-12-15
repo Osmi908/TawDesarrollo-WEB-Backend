@@ -1,0 +1,12 @@
+import { Link } from 'react-router-dom'
+import { useDatos } from '@/utils/ProveedorDatos'
+import { Estado, Titulo, Vacio } from '@/utils/Componentes'
+import { Stat } from '@/utils/compartidos'
+
+export function ResumenCliente() {
+  const { datos, usuario } = useDatos()
+  const compras = datos.compras.filter((item) => item.cliente_id === usuario?.id)
+  const reservas = datos.reservas.filter((item) => item.cliente_id === usuario?.id && ['solicitada', 'aceptada'].includes(item.estado))
+  const puntos = datos.movimientos_puntos.filter((item) => item.cliente_id === usuario?.id).reduce((suma, item) => suma + item.cantidad, 0)
+  return <><Titulo etiqueta="MI ESPACIO" titulo={`Hola, ${usuario?.nombre.split(' ')[0]} ✿`} descripcion="Aquí tienes un vistazo de tu actividad en Moda y Caprichos." /><div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3"><Stat titulo="Reservas activas" valor={reservas.length} icono="◷" /><Stat titulo="Compras" valor={compras.length} icono="▤" /><Stat titulo="Puntos disponibles" valor={puntos} icono="✦" /><Stat titulo="Pagos por revisar" valor={datos.comprobantes.filter((p) => p.cliente_id === usuario?.id && p.estado === 'pendiente_revision').length} icono="♡" /></div><div className="row row-cols-1 row-cols-lg-2 g-3"><div className="card shadow-sm p-3 mb-3"><div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2>Continúa tu experiencia</h2></div><p>Consulta tus prendas favoritas y los productos destacados en Live.</p><Link to="/tienda" className="btn btn-primary">Explorar catálogo ↗</Link></div><div className="card shadow-sm p-3 mb-3"><div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2>Actividad reciente</h2><Link to="/cliente/compras" className="text-secondary small">Ver compras</Link></div>{compras.length ? <div className="table-responsive"><table className="table table-striped table-hover align-middle"><thead><tr><th>Compra</th><th>Fecha</th><th>Situación</th></tr></thead><tbody>{compras.slice(-4).reverse().map((item) => <tr key={item.id}><td><strong>{item.id.slice(0, 8)}</strong></td><td>{new Date(item.creada_en).toLocaleDateString('es-BO')}</td><td><Estado>{item.confirmada ? 'Confirmada' : 'Pendiente'}</Estado></td></tr>)}</tbody></table></div> : <Vacio titulo="Aún no tienes compras" detalle="Cuando completes una compra, aparecerá aquí." />}</div></div></>
+}

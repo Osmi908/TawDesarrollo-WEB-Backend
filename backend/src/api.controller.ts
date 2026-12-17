@@ -73,7 +73,7 @@ export class ApiController {
         const transporter=nodemailer.createTransport({host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT??587),secure:process.env.SMTP_SECURE==='true',auth:process.env.SMTP_USER?{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD}:undefined})
         const url=`${(process.env.PUBLIC_APP_URL??'http://localhost:8080').replace(/\/$/,'')}/acceso?token=${token}`
         await transporter.sendMail({from:process.env.SMTP_FROM??'Moda y Caprichos <no-reply@example.com>',to:String(correo),subject:'Recuperación de contraseña',text:`Usa este enlace dentro de 30 minutos para restablecer tu contraseña: ${url}`})
-      } else if (process.env.NODE_ENV!=='production') return {mensaje:'Modo demostración: ingresa el token generado y una nueva contraseña.',token_demostracion:token}
+      } else if (process.env.SIMULATE_EMAIL==='true') return {mensaje:'Envío de correo simulado. Usa el código mostrado para cambiar la contraseña.',token_demostracion:token}
     }
     return {mensaje:process.env.SMTP_HOST?'Si la cuenta existe, se enviarán instrucciones.':'La recuperación por correo aún no está configurada. Si la cuenta existe, podrás solicitar instrucciones cuando se configure el servicio de correo.'}
   }

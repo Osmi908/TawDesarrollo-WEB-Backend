@@ -20,10 +20,11 @@
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.6.7",
     "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "swagger-ui-express": "^5.0.1",
-    "sql.js": "^1.13.0"
+    "sql.js": "^1.13.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
@@ -32,6 +33,7 @@
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
     "@types/sql.js": "^1.4.9",
     "typescript": "~5.9.3"
   }

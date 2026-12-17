@@ -6,7 +6,6 @@ import { AppModule } from './app.module'
 
 async function bootstrap() {
   if (process.env.NODE_ENV==='production' && (process.env.JWT_SECRET ?? '').length<32) throw new Error('JWT_SECRET debe tener al menos 32 caracteres en producción.')
-  if (process.env.NODE_ENV==='production' && !process.env.SMTP_HOST) throw new Error('Configura SMTP para habilitar la recuperación segura de contraseña en producción.')
   const app = await NestFactory.create(AppModule)
   app.getHttpAdapter().getInstance().set('trust proxy', 1)
   app.setGlobalPrefix('api')

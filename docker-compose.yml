@@ -6,6 +6,9 @@ services:
       PORT: 3001
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deploy-123456}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin2026!}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-3}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-5}
+      SIMULATE_EMAIL: ${SIMULATE_EMAIL:-true}
       DB_FILE: /app/data/moda.db
       FRONTEND_ORIGIN: http://localhost:8080,http://localhost:5173
       PUBLIC_APP_URL: http://localhost:8080
